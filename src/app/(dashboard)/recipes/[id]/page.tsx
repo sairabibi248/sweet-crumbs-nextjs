@@ -1,13 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getRecipeById } from "@/api/recipes";
+import type { Metadata } from "next";
+import { getRecipeById, getDesserts } from "@/api/recipes";
 import type { RecipeDetail } from "@/types/recipe";
-
 
 type RecipeDetailsPageProps = {
   params: Promise<{ id: string }>;
 };
+
+export async function generateStaticParams() {
+  const recipes = await getDesserts();
+  return recipes.slice(0, 20).map((recipe) => ({ id: recipe.idMeal }));
+}
+
+export async function generateMetadata({
+  params,
+}: RecipeDetailsPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const recipe = await getRecipeById(id);
+
+  return {
+    title: recipe ? `${recipe.strMeal} | Sweet Crumbs` : "Recipe not found",
+  };
+}
 
 const getIngredients = (recipe: RecipeDetail) => {
   const ingredients: string[] = [];
@@ -24,9 +40,9 @@ const getIngredients = (recipe: RecipeDetail) => {
   return ingredients;
 };
 
-
-
-export default async function RecipeDetailsPage({ params }: RecipeDetailsPageProps) {
+export default async function RecipeDetailsPage({
+  params,
+}: RecipeDetailsPageProps) {
   const { id } = await params;
   const recipe = await getRecipeById(id);
 
@@ -36,7 +52,10 @@ export default async function RecipeDetailsPage({ params }: RecipeDetailsPagePro
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      <Link href="/recipes" className="text-sm font-medium text-[#C2416C] hover:underline">
+      <Link
+        href="/recipes"
+        className="text-sm font-medium text-[#C2416C] hover:underline"
+      >
         Back to recipes
       </Link>
 
@@ -49,12 +68,16 @@ export default async function RecipeDetailsPage({ params }: RecipeDetailsPagePro
       />
 
       <div>
-        <h2 className="text-2xl font-bold text-[#4a2c11] dark:text-[#F4F4F5]">{recipe.strMeal}</h2>
+        <h2 className="text-2xl font-bold text-[#4a2c11] dark:text-[#F4F4F5]">
+          {recipe.strMeal}
+        </h2>
         <p className="text-sm text-[#7a5c43]">{recipe.strArea} dessert</p>
       </div>
 
       <div>
-        <h3 className="mb-2 font-semibold text-[#4a2c11] dark:text-[#F4F4F5]">Ingredients</h3>
+        <h3 className="mb-2 font-semibold text-[#4a2c11] dark:text-[#F4F4F5]">
+          Ingredients
+        </h3>
         <ul className="list-disc pl-5 text-sm">
           {getIngredients(recipe).map((item, index) => (
             <li key={index}>{item}</li>
@@ -63,7 +86,9 @@ export default async function RecipeDetailsPage({ params }: RecipeDetailsPagePro
       </div>
 
       <div>
-        <h3 className="mb-2 font-semibold text-[#4a2c11] dark:text-[#F4F4F5]">Instructions</h3>
+        <h3 className="mb-2 font-semibold text-[#4a2c11] dark:text-[#F4F4F5]">
+          Instructions
+        </h3>
         <p className="whitespace-pre-line text-sm">{recipe.strInstructions}</p>
       </div>
     </div>

@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 /** Data that AuthContext gives to every page */
 type AuthContextType = {
@@ -22,7 +28,6 @@ const AuthContext = createContext<AuthContextType | null>(null);
  */
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
- 
   const [user, setUser] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -34,13 +39,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const login = (email: string) => {
     setUser(email);
     localStorage.setItem("user", email);
+    document.cookie = `user=${email}; path=/; max-age=604800`;
   };
 
   const logout = () => {
     setUser(null);
     localStorage.removeItem("user");
+    document.cookie = "user=; path=/; max-age=0";
   };
-
   return (
     <AuthContext.Provider value={{ user, isLoading, login, logout }}>
       {children}
