@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { getDesserts } from "@/api/recipes";
 import RecipeList from "@/components/recipes/RecipeList";
 import LanguageToggle from "@/components/recipes/LanguageToggle";
+import SuggestForm from "@/components/recipes/SuggestForm";
 import { dictionaries, type Lang } from "@/lib/dictionaries";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function RecipesPage() {
         <h2 className="text-2xl font-bold">{t.recipesTitle}</h2>
         <LanguageToggle lang={lang} label={t.switchTo} />
       </div>
+      <SuggestForm />
       <Suspense fallback={<p className="text-center">{t.loading}</p>}>
         <RecipeSection />
       </Suspense>

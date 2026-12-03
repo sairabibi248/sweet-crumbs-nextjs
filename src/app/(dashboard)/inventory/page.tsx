@@ -4,11 +4,10 @@ import { useState } from "react";
 import { useInventory } from "@/hooks/useInventory";
 import ProductCard from "@/components/inventory/ProductCard";
 import SearchBar from "@/components/inventory/SearchBar";
-import ItemForm from "@/components/inventory/ItemForm";
+import dynamic from "next/dynamic";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import type { Item } from "@/types/item";
 import type { ItemFormFields } from "@/schemas/itemSchema";
-
 
 export default function InventoryPage() {
   const {
@@ -25,13 +24,16 @@ export default function InventoryPage() {
     updateItem,
   } = useInventory();
 
-
   const [isAdding, setIsAdding] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [deletingItem, setDeletingItem] = useState<Item | null>(null);
 
-  if (isLoading) return <p className="mt-10 text-center">Loading inventory...</p>;
-  if (isError) return <p className="mt-10 text-center text-red-500">Something went wrong.</p>;
+  if (isLoading)
+    return <p className="mt-10 text-center">Loading inventory...</p>;
+  if (isError)
+    return (
+      <p className="mt-10 text-center text-red-500">Something went wrong.</p>
+    );
 
   const handleAdd = (data: ItemFormFields) => {
     addItem(data);
@@ -50,10 +52,15 @@ export default function InventoryPage() {
     setDeletingItem(null);
   };
 
+  const ItemForm = dynamic(() => import("@/components/inventory/ItemForm"), {
+    loading: () => <p className="text-sm">Loading form...</p>,
+  });
   return (
     <div>
       <div className="flex justify-between items-center mb-4">
-        <p className="text-lg font-semibold text-[#111827] dark:text-[#F4F4F5]">{items.length} items</p>
+        <p className="text-lg font-semibold text-[#111827] dark:text-[#F4F4F5]">
+          {items.length} items
+        </p>
         <button
           onClick={() => setIsAdding(true)}
           className="px-4 py-2 rounded-lg bg-[#C2416C] text-white text-sm font-medium cursor-pointer hover:bg-[#A8345B]"
