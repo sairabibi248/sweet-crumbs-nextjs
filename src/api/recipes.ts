@@ -4,7 +4,7 @@ import type { RecipeSummary, RecipeDetail } from "@/types/recipe";
  * Base URL of TheMealDB from the .env.local file
  * No NEXT_PUBLIC because recipes are fetched on the server only
  */
-const mealApiUrl = process.env.MEAL_API_URL;
+const mealApiUrl = `${process.env.MEAL_API_URL}/${process.env.MEALDB_API_KEY}`;
 
 /**
  * Shape of the list response from TheMealDB
