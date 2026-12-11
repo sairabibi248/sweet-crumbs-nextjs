@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export const orderStatusSchema = z.enum(["Pending", "Completed", "Cancelled"]);
+
+export type OrderStatus = z.infer<typeof orderStatusSchema>;
+
 export const orderSchema = z.object({
   customer: z.string().min(1, { message: "Customer name is required" }),
   product: z.string().min(1, { message: "Select a product" }),

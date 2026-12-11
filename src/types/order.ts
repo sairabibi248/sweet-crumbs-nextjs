@@ -1,4 +1,6 @@
-export type OrderStatus = "Pending" | "Completed" | "Cancelled";
+import type { OrderStatus } from "@/schemas/orderSchema";
+
+export type { OrderStatus };
 
 export type Order = {
   id: string;

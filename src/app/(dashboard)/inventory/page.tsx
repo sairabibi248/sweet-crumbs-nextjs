@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useInventory } from "@/hooks/useInventory";
 import ProductCard from "@/components/inventory/ProductCard";
 import SearchBar from "@/components/inventory/SearchBar";
-import dynamic from "next/dynamic";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import type { Item } from "@/types/item";
 import type { ItemFormFields } from "@/schemas/itemSchema";
+
+const ItemForm = dynamic(() => import("@/components/inventory/ItemForm"), {
+  loading: () => <p className="text-sm">Loading form...</p>,
+});
 
 export default function InventoryPage() {
   const {
@@ -52,9 +56,6 @@ export default function InventoryPage() {
     setDeletingItem(null);
   };
 
-  const ItemForm = dynamic(() => import("@/components/inventory/ItemForm"), {
-    loading: () => <p className="text-sm">Loading form...</p>,
-  });
   return (
     <div>
       <div className="flex justify-between items-center mb-4">
@@ -104,7 +105,7 @@ export default function InventoryPage() {
           submitLabel="Save changes"
           defaultValues={{
             title: editingItem.title,
-            category: editingItem.category as ItemFormFields["category"],
+            category: editingItem.category,
             price: editingItem.price,
             quantity: editingItem.quantity,
             image: editingItem.image,

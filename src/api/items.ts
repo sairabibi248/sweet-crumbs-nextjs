@@ -1,4 +1,5 @@
 import type { Item } from "@/types/item";
+import { itemApiSchema, itemsApiSchema } from "@/schemas/itemSchema";
 
 /**
  * Base URL of MockAPI from the .env.local file
@@ -26,7 +27,13 @@ export const getItems = async (): Promise<Item[]> => {
     throw new Error("Failed to load items");
   }
 
-  return response.json();
+  const result = itemsApiSchema.safeParse(await response.json());
+
+  if (!result.success) {
+    throw new Error("Invalid items data");
+  }
+
+  return result.data;
 };
 
 /**
@@ -63,7 +70,13 @@ export const updateItem = async (item: Item): Promise<Item> => {
     throw new Error("Failed to update item");
   }
 
-  return response.json();
+  const result = itemApiSchema.safeParse(await response.json());
+
+  if (!result.success) {
+    throw new Error("Invalid updated item data");
+  }
+
+  return result.data;
 };
 
 /**
@@ -84,5 +97,11 @@ export const createItem = async (newItem: NewItem): Promise<Item> => {
     throw new Error("Failed to add item");
   }
 
-  return response.json();
+  const result = itemApiSchema.safeParse(await response.json());
+
+  if (!result.success) {
+    throw new Error("Invalid new item data");
+  }
+
+  return result.data;
 };

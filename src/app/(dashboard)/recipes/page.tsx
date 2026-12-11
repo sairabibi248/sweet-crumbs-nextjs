@@ -4,7 +4,7 @@ import { getDesserts } from "@/api/recipes";
 import RecipeList from "@/components/recipes/RecipeList";
 import LanguageToggle from "@/components/recipes/LanguageToggle";
 import SuggestForm from "@/components/recipes/SuggestForm";
-import { dictionaries, type Lang } from "@/lib/dictionaries";
+import { dictionaries, isLang } from "@/lib/dictionaries";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +15,9 @@ async function RecipeSection() {
 
 export default async function RecipesPage() {
   const cookieStore = await cookies();
-  const lang = (cookieStore.get("lang")?.value as Lang) ?? "en";
-  const t = dictionaries[lang] ?? dictionaries.en;
+  const cookieLang = cookieStore.get("lang")?.value;
+  const lang = isLang(cookieLang) ? cookieLang : "en";
+  const t = dictionaries[lang];
 
   return (
     <div className="flex flex-col gap-6">

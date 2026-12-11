@@ -5,7 +5,7 @@ import { useOrderStore } from "@/hooks/useOrder";
 import OrderForm from "@/components/orders/OrderForm";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import type { OrderStatus } from "@/types/order";
-import type { OrderFormFields } from "@/schemas/orderSchema";
+import { orderStatusSchema, type OrderFormFields } from "@/schemas/orderSchema";
 
 /**
  * Badge colors for each order status
@@ -94,20 +94,25 @@ export default function OrdersPage() {
                 <td className="p-4">
                   <select
                     value={order.status}
-                    onChange={(e) =>
-                      updateStatus(order.id, e.target.value as OrderStatus)
-                    }
+                    onChange={(e) => {
+                      const result = orderStatusSchema.safeParse(
+                        e.target.value,
+                      );
+                      if (result.success) {
+                        updateStatus(order.id, result.data);
+                      }
+                    }}
                     className={`px-3 py-1 rounded-full text-sm font-medium cursor-pointer outline-none ${statusColors[order.status]}`}
                   >
-                    <option value="Pending" className={optionClass}>
-                      Pending
-                    </option>
-                    <option value="Completed" className={optionClass}>
-                      Completed
-                    </option>
-                    <option value="Cancelled" className={optionClass}>
-                      Cancelled
-                    </option>
+                    {orderStatusSchema.options.map((status) => (
+                      <option
+                        key={status}
+                        value={status}
+                        className={optionClass}
+                      >
+                        {status}
+                      </option>
+                    ))}
                   </select>
                 </td>
                 <td className="p-4">

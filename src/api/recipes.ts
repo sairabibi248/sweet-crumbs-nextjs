@@ -1,31 +1,8 @@
 import type { RecipeSummary, RecipeDetail } from "@/types/recipe";
+import { recipesResponseSchema, recipeDetailResponseSchema } from "@/schemas/recipeSchema";
+import { serverEnv } from "@/lib/env";
 
-/**
- * Base URL of TheMealDB from the .env.local file
- * No NEXT_PUBLIC because recipes are fetched on the server only
- */
-const mealApiUrl = `${process.env.MEAL_API_URL}/${process.env.MEALDB_API_KEY}`;
-
-/**
- * Shape of the list response from TheMealDB
- * meals is null when nothing is found
- */
-type RecipesResponse = {
-  meals: RecipeSummary[] | null;
-};
-
-/**
- * Shape of the single recipe response from TheMealDB
- * meals is null when the id is wrong
- */
-type RecipeDetailResponse = {
-  meals: RecipeDetail[] | null;
-};
-
-/**
- * Gets all dessert recipes from TheMealDB
- * Throws an error if the request fails and error.tsx shows it
- */
+const mealApiUrl = `${serverEnv.MEAL_API_URL}/${serverEnv.MEALDB_API_KEY}`;
 
 export const getDesserts = async (): Promise<RecipeSummary[]> => {
   const response = await fetch(`${mealApiUrl}/filter.php?c=Dessert`);
@@ -34,15 +11,14 @@ export const getDesserts = async (): Promise<RecipeSummary[]> => {
     throw new Error("Failed to fetch desserts");
   }
 
-  const data: RecipesResponse = await response.json();
-  return data.meals ?? [];
-};
+  const result = recipesResponseSchema.safeParse(await response.json());
 
-/**
- * Gets one full recipe by its id from TheMealDB
- * Used on the recipe details page in recipes[id]
- * Returns the first recipe from the array or null if not found
- */
+  if (!result.success) {
+    throw new Error("Invalid desserts data");
+  }
+
+  return result.data.meals ?? [];
+};
 
 export const getRecipeById = async (id: string): Promise<RecipeDetail | null> => {
   const response = await fetch(`${mealApiUrl}/lookup.php?i=${id}`);
@@ -51,6 +27,11 @@ export const getRecipeById = async (id: string): Promise<RecipeDetail | null> =>
     throw new Error("Failed to fetch recipe");
   }
 
-  const data: RecipeDetailResponse = await response.json();
-  return data.meals ? data.meals[0] : null;
+  const result = recipeDetailResponseSchema.safeParse(await response.json());
+
+  if (!result.success) {
+    throw new Error("Invalid recipe data");
+  }
+
+  return result.data.meals ? result.data.meals[0] : null;
 };

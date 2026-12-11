@@ -1,11 +1,17 @@
 "use server";
 
-export async function suggestDessert(prevState: string, formData: FormData) {
-  const name = formData.get("dessert") as string;
+import { suggestSchema } from "@/schemas/suggestSchema";
 
-  if (!name || name.trim() === "") {
-    return "Please write a dessert name";
+export async function suggestDessert(prevState: string, formData: FormData) {
+  const result = suggestSchema.safeParse({
+    dessert: formData.get("dessert"),
+  });
+
+  if (!result.success) {
+    return result.error.issues[0]?.message ?? "Invalid input";
   }
+
+  const name = result.data.dessert;
 
   console.log("New dessert suggestion:", name);
 

@@ -12,3 +12,7 @@ export const dictionaries = {
 };
 
 export type Lang = keyof typeof dictionaries;
+
+export const isLang = (value: string | undefined): value is Lang => {
+  return value === "en" || value === "zh";
+};
