@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const serverEnvSchema = z.object({
-  MEAL_API_URL: z.string().url(),
+  MEAL_API_URL: z.url(),
   MEALDB_API_KEY: z.string().min(1),
 });
 

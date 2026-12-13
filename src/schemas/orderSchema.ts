@@ -11,3 +11,10 @@ export const orderSchema = z.object({
 });
 
 export type OrderFormFields = z.infer<typeof orderSchema>;
+
+export const orderEntitySchema = orderSchema.extend({
+  id: z.string(),
+  status: orderStatusSchema,
+});
+
+export type Order = z.infer<typeof orderEntitySchema>;

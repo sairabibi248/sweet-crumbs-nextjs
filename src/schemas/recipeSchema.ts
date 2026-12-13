@@ -12,15 +12,19 @@ export const recipesResponseSchema = z.object({
 
 export type RecipeSummary = z.infer<typeof recipeSummarySchema>;
 
+const textField = z
+  .union([z.string(), z.number(), z.boolean(), z.null()])
+  .transform((value) => (value === null ? null : String(value)));
+
 export const recipeDetailSchema = z
   .object({
     idMeal: z.string(),
     strMeal: z.string(),
     strMealThumb: z.string(),
-    strArea: z.string(),
-    strInstructions: z.string(),
+    strArea: z.string().nullable().transform((value) => value ?? ""),
+    strInstructions: z.string().nullable().transform((value) => value ?? ""),
   })
-  .catchall(z.string().nullable());
+  .catchall(textField);
 
 export const recipeDetailResponseSchema = z.object({
   meals: z.array(recipeDetailSchema).nullable(),

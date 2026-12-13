@@ -36,10 +36,11 @@ export default function LoginPage() {
       >
         <div className="flex flex-col items-center gap-2">
           <Image
-            src="/logo.png"
+            src="/favicon.png"
             alt="Sweet Crumbs logo"
-            width={64}
-            height={64}
+            width={96}
+            height={96}
+            className="h-24 w-24 rounded-full bg-white"
           />
           <h1 className="text-3xl font-bold text-[#111827] dark:text-[#F4F4F5]">
             Sweet Crumbs

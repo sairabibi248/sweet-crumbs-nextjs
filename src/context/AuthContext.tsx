@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import {createContext,useContext,useEffect,useState,type ReactNode,} from "react";
 
 /** Data that AuthContext gives to every page */
 type AuthContextType = {

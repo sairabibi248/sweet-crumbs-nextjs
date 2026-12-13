@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getRecipeById, getDesserts } from "@/api/recipes";
-import type { RecipeDetail } from "@/types/recipe";
+import { getIngredients } from "@/lib/recipe";
 
 type RecipeDetailsPageProps = {
   params: Promise<{ id: string }>;
@@ -24,21 +24,6 @@ export async function generateMetadata({
     title: recipe ? `${recipe.strMeal} | Sweet Crumbs` : "Recipe not found",
   };
 }
-
-const getIngredients = (recipe: RecipeDetail) => {
-  const ingredients: string[] = [];
-
-  for (let i = 1; i <= 20; i++) {
-    const ingredient = recipe[`strIngredient${i}`];
-    const measure = recipe[`strMeasure${i}`];
-
-    if (ingredient && ingredient.trim() !== "") {
-      ingredients.push(`${measure ?? ""} ${ingredient}`.trim());
-    }
-  }
-
-  return ingredients;
-};
 
 export default async function RecipeDetailsPage({
   params,
