@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { itemSchema, type ItemFormFields } from "@/schemas/itemSchema";
 import Modal from "@/components/ui/Modal";
@@ -46,14 +46,14 @@ const ItemForm = ({ title, submitLabel, defaultValues, onSave, onClose }: ItemFo
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ItemFormFields>({
     resolver: zodResolver(itemSchema),
     defaultValues: defaultValues ?? emptyItem,
   });
 
-  const image = watch("image");
+  const image = useWatch({ control, name: "image" });
 
   const onSubmit: SubmitHandler<ItemFormFields> = (data) => {
     onSave(data);

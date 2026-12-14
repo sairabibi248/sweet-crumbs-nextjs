@@ -1,8 +1,10 @@
 "use client";
 
-import {createContext,useContext,useEffect,useState,type ReactNode,} from "react";
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { createStore } from "@/lib/createStore";
+import { useIsMounted } from "@/hooks/useIsMounted";
 
-/** Data that AuthContext gives to every page */
+
 type AuthContextType = {
   user: string | null;
   isLoading: boolean;
@@ -16,31 +18,30 @@ type AuthProviderProps = {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-/**
- * Gives login data to all pages
- * The effect reads the saved user from localStorage once when the app opens
- */
+const authStore = createStore();
+
+const getUserSnapshot = (): string | null => localStorage.getItem("user");
+
+const getServerUserSnapshot = (): string | null => null;
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [user, setUser] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const user = useSyncExternalStore(authStore.subscribe, getUserSnapshot, getServerUserSnapshot);
 
-  useEffect(() => {
-    setUser(localStorage.getItem("user"));
-    setIsLoading(false);
-  }, []);
+  const isMounted = useIsMounted();
+  const isLoading = !isMounted;
 
   const login = (email: string) => {
-    setUser(email);
     localStorage.setItem("user", email);
     document.cookie = `user=${email}; path=/; max-age=604800`;
+    authStore.notify();
   };
 
   const logout = () => {
-    setUser(null);
     localStorage.removeItem("user");
     document.cookie = "user=; path=/; max-age=0";
+    authStore.notify();
   };
+
   return (
     <AuthContext.Provider value={{ user, isLoading, login, logout }}>
       {children}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useIsMounted } from "@/hooks/useIsMounted";
 
 type ModalProps = {
   children: ReactNode;
@@ -9,11 +10,7 @@ type ModalProps = {
 };
 
 const Modal = ({ children, onClose }: ModalProps) => {
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const isMounted = useIsMounted();
 
   if (!isMounted) return null;
 
